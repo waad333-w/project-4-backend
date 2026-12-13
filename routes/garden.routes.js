@@ -31,30 +31,6 @@ router.get("/", async (req, res) => {
   }
 });
 
-// READ - Get one garden plant
-router.get("/:id", validateObjectId, async (req, res) => {
-  try {
-    const gardenPlant = await GardenPlant.findOne({
-      _id: req.params.id,
-      user: req.user._id,
-    }).populate("plant");
-
-    if (!gardenPlant) {
-      return res.status(404).json({
-        message: "Garden plant not found",
-      });
-    }
-
-    res.status(200).json(gardenPlant);
-
-  } catch (err) {
-    console.log(err.message);
-
-    res.status(500).json({
-      message: "Internal Server Error",
-    });
-  }
-});
 
 // READ - Get one garden plant
 router.get("/:id", validateObjectId, async (req, res) => {
