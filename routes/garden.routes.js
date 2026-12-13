@@ -138,5 +138,31 @@ router.put("/:id", validateObjectId, async (req, res) => {
   }
 });
 
+// DELETE - Remove garden plant
+router.delete("/:id", validateObjectId, async (req, res) => {
+  try {
+    const gardenPlant = await GardenPlant.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user._id,
+    });
+
+    if (!gardenPlant) {
+      return res.status(404).json({
+        message: "Garden plant not found",
+      });
+    }
+
+    res.status(200).json({
+      message: "Garden plant deleted successfully",
+    });
+
+  } catch (err) {
+    console.log(err.message);
+
+    res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+});
 
 module.exports = router;
