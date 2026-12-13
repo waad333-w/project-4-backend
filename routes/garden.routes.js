@@ -8,6 +8,8 @@ const validateObjectId = require(
   "../middleware/validateObjectId"
 );
 
+const { savePlant } = require("../services/plantService");
+
 // Protect all garden routes
 router.use(verifyToken);
 
@@ -161,6 +163,67 @@ router.delete("/:id", validateObjectId, async (req, res) => {
 
     res.status(500).json({
       message: "Internal Server Error",
+    });
+  }
+});
+
+// CREATE - Add plant to my garden
+router.post("/", async (req, res) => {
+  try {
+    const {
+      externalId,
+      customName,
+      wateringFrequency,
+      notes,
+      status,
+    } = req.body;
+
+    if (!externalId || !/^[1-9]\d*$/.test(String(externalId))) {
+      return res.status(400).json({
+        message: "Valid external plant ID is required",
+      });
+    }
+
+    // Save or retrieve the original plant
+    const plant = await savePlant(String(externalId));
+
+    // Create personal garden plant
+    const gardenPlant = await GardenPlant.create({
+      user: req.user._id,
+      plant: plant._id,
+      customName,
+      wateringFrequency,
+      notes,
+      status,
+    });
+
+    await gardenPlant.populate("plant");
+
+    res.status(201).json(gardenPlant);
+
+  } catch (err) {
+    console.log(err.message);
+
+    if (err.name === "ValidationError") {
+      return res.status(400).json({
+        message: err.message,
+      });
+    }
+
+    if (err.response?.status === 404) {
+      return res.status(404).json({
+        message: "Plant not found",
+      });
+    }
+
+    if (err.response?.status === 429) {
+      return res.status(429).json({
+        message: "API request limit reached",
+      });
+    }
+
+    res.status(500).json({
+      message: "Unable to add plant to garden",
     });
   }
 });
