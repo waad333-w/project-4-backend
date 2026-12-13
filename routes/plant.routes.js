@@ -49,12 +49,6 @@ router.post("/", verifyToken, async (req, res) => {
   }
 });
 
-module.exports = router;
-
-
-
-
-
 // READ - Get, search and filter plants
 router.get("/", async (req, res) => {
   try {
@@ -73,12 +67,10 @@ router.get("/", async (req, res) => {
       page: Number(page),
     };
 
-    // Search
     if (search && typeof search === "string") {
       params.q = search.trim();
     }
 
-    // Filter
     if (category === "Indoor") {
       params.indoor = 1;
     }
@@ -107,3 +99,25 @@ router.get("/", async (req, res) => {
     handleError(err, res);
   }
 });
+
+// READ - Get single plant details
+router.get("/:externalId", async (req, res) => {
+  try {
+    const { externalId } = req.params;
+
+    if (!/^[1-9]\d*$/.test(externalId)) {
+      return res.status(400).json({
+        message: "Invalid external plant ID",
+      });
+    }
+
+    const plant = await getPlantDetails(externalId);
+
+    res.status(200).json(plant);
+
+  } catch (err) {
+    handleError(err, res);
+  }
+});
+
+module.exports = router;
