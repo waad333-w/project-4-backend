@@ -7,14 +7,23 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       trim: true,
-      lowercase:true
+      lowercase: true,
     },
+
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true,
+    },
+
     hashedPassword: {
       type: String,
-      required: true
+      required: true,
     },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
 userSchema.set("toJSON", {
