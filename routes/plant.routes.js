@@ -1,0 +1,52 @@
+const router = require("express").Router();
+
+const verifyToken = require("../middleware/verifyToken");
+
+const {
+  getPlants,
+  getPlantDetails,
+  savePlant,
+} = require("../services/plantService");
+
+// Handle plant API errors
+function handleError(err, res) {
+  console.log(err.message);
+
+  if (err.response?.status === 404) {
+    return res.status(404).json({
+      message: "Plant not found",
+    });
+  }
+
+  if (err.response?.status === 429) {
+    return res.status(429).json({
+      message: "API request limit reached",
+    });
+  }
+
+  return res.status(502).json({
+    message: "Unable to retrieve or save plant",
+  });
+}
+
+// CREATE - Save plant from Perenual
+router.post("/", verifyToken, async (req, res) => {
+  try {
+    const { externalId } = req.body;
+
+    if (!externalId || !/^[1-9]\d*$/.test(String(externalId))) {
+      return res.status(400).json({
+        message: "Valid external plant ID is required",
+      });
+    }
+
+    const plant = await savePlant(String(externalId));
+
+    res.status(200).json(plant);
+
+  } catch (err) {
+    handleError(err, res);
+  }
+});
+
+module.exports = router;
