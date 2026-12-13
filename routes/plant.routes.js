@@ -50,3 +50,30 @@ router.post("/", verifyToken, async (req, res) => {
 });
 
 module.exports = router;
+
+
+
+// READ - Get all plants
+router.get("/", async (req, res) => {
+  try {
+    const { page = 1 } = req.query;
+
+    if (
+      !Number.isInteger(Number(page)) ||
+      Number(page) < 1
+    ) {
+      return res.status(400).json({
+        message: "Invalid page number",
+      });
+    }
+
+    const plants = await getPlants({
+      page: Number(page),
+    });
+
+    res.status(200).json(plants);
+
+  } catch (err) {
+    handleError(err, res);
+  }
+});
