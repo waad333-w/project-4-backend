@@ -53,10 +53,11 @@ module.exports = router;
 
 
 
-// READ - Get all plants
+
+// READ - Get and search plants
 router.get("/", async (req, res) => {
   try {
-    const { page = 1 } = req.query;
+    const { page = 1, search } = req.query;
 
     if (
       !Number.isInteger(Number(page)) ||
@@ -67,9 +68,15 @@ router.get("/", async (req, res) => {
       });
     }
 
-    const plants = await getPlants({
+    const params = {
       page: Number(page),
-    });
+    };
+
+    if (search && typeof search === "string") {
+      params.q = search.trim();
+    }
+
+    const plants = await getPlants(params);
 
     res.status(200).json(plants);
 
