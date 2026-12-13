@@ -7,36 +7,51 @@ const jwt = require("jsonwebtoken");
 
 router.post("/sign-up", async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const { username, email, password } = req.body;
 
-    // Validation
-    if (!username || !password) return res.status(400).json({message: "Username and password are required.",});
-    if (password.length < 6) return res.status(400).json({message: "Password must be more than 6 characters",});
+    if (!username || !email || !password) {
+      return res.status(400).json({
+        message: "Username, email and password are required.",
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        message: "Password must be at least 6 characters",
+      });
+    }
 
     const user = await User.create({
       username,
+      email,
       hashedPassword: await bcrypt.hash(password, 12),
     });
 
     const { _id, createdAt, updatedAt } = user;
 
-    res
-      .status(201)
-      .json({ username: user.username, _id, createdAt, updatedAt });
+    res.status(201).json({
+      username: user.username,
+      email: user.email,
+      _id,
+      createdAt,
+      updatedAt,
+    });
+
   } catch (err) {
     console.log(err);
+
     if (err.name === "ValidationError") {
       return res.status(400).json({
         message: err.message,
       });
     }
+
     if (err.code === 11000) {
       return res.status(409).json({
-        message: "Username already exists",
+        message: "Username or email already exists",
       });
     }
 
-    console.log(err);
     return res.status(500).json({
       message: "Internal Server Error",
     });
