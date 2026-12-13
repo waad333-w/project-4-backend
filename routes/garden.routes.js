@@ -79,4 +79,64 @@ router.get("/:id", validateObjectId, async (req, res) => {
   }
 });
 
+// UPDATE - Edit garden plant
+router.put("/:id", validateObjectId, async (req, res) => {
+  try {
+    const updates = {};
+
+    const allowedFields = [
+      "customName",
+      "wateringFrequency",
+      "notes",
+      "status",
+    ];
+
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({
+        message: "No valid fields to update",
+      });
+    }
+
+    const gardenPlant = await GardenPlant.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user._id,
+      },
+      updates,
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).populate("plant");
+
+    if (!gardenPlant) {
+      return res.status(404).json({
+        message: "Garden plant not found",
+      });
+    }
+
+    res.status(200).json(gardenPlant);
+
+  } catch (err) {
+    console.log(err.message);
+
+    if (err.name === "ValidationError") {
+      return res.status(400).json({
+        message: err.message,
+      });
+    }
+
+    res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+});
+
+
 module.exports = router;
