@@ -54,10 +54,11 @@ module.exports = router;
 
 
 
-// READ - Get and search plants
+
+// READ - Get, search and filter plants
 router.get("/", async (req, res) => {
   try {
-    const { page = 1, search } = req.query;
+    const { page = 1, search, category } = req.query;
 
     if (
       !Number.isInteger(Number(page)) ||
@@ -72,8 +73,30 @@ router.get("/", async (req, res) => {
       page: Number(page),
     };
 
+    // Search
     if (search && typeof search === "string") {
       params.q = search.trim();
+    }
+
+    // Filter
+    if (category === "Indoor") {
+      params.indoor = 1;
+    }
+
+    if (category === "Outdoor") {
+      params.indoor = 0;
+    }
+
+    if (category === "Edible") {
+      params.edible = 1;
+    }
+
+    if (category === "Annual") {
+      params.cycle = "annual";
+    }
+
+    if (category === "Perennial") {
+      params.cycle = "perennial";
     }
 
     const plants = await getPlants(params);
