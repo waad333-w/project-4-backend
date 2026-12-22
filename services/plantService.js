@@ -90,6 +90,10 @@ async function savePlant(externalId) {
     return existingPlant;
   }
 
+  if (externalId.startsWith("ai:")) {
+    throw new Error("AI plant not found");
+  }
+
   const plantData = await getPlantDetails(externalId);
 
   const plant = await Plant.findOneAndUpdate(
@@ -104,7 +108,6 @@ async function savePlant(externalId) {
 
   return plant;
 }
-
 module.exports = {
   getPlants,
   getPlantDetails,
