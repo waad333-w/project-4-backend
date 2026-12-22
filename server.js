@@ -10,6 +10,7 @@ const cors = require('cors')
 const authRoutes = require('./routes/auth.routes')
 const plantRoutes = require("./routes/plant.routes");
 const gardenRoutes = require("./routes/garden.routes");
+const identifyRoutes = require("./routes/identify.routes");
 
 
 
@@ -28,6 +29,7 @@ app.use(morgan('dev'))
 app.use('/auth',authRoutes)
 app.use("/plants", plantRoutes);
 app.use("/garden", gardenRoutes);
+app.use("/identify", identifyRoutes);
 
 
 // connect to database and listen on Port 3000

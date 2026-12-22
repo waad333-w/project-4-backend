@@ -154,11 +154,15 @@ router.post("/", async (req, res) => {
       status,
     } = req.body;
 
-    if (!externalId || !/^[1-9]\d*$/.test(String(externalId))) {
-      return res.status(400).json({
-        message: "Valid external plant ID is required",
-      });
-    }
+    const plantId = String(externalId || "");
+
+    const isPerenualPlant = /^[1-9]\d*$/.test(plantId);
+
+    const isAIPlant = /^ai:.+$/.test(plantId);
+
+    if (!isPerenualPlant && !isAIPlant) {
+    return res.status(400).json({message: "Invalid plant ID",});}
+
 
     // Save or retrieve the original plant
     const plant = await savePlant(String(externalId));

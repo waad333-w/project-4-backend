@@ -42,6 +42,12 @@ const plantSchema = new mongoose.Schema(
     soil: {
       type: String,
     },
+
+    careSource: {
+    type: String,
+    enum: ["Perenual", "Gemini", "Unavailable"],
+    default: "Perenual",
+    },
   },
   {
     timestamps: {
